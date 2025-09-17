@@ -86,8 +86,8 @@ The original thesis included methodological shortcuts that **artificially booste
 
 | Metric | Original Thesis (Leakage) | Honest Evaluation |
 |--------|--------------------------|-----------------|
-| MCC | ~0.88 | ~0.22 |
-| Accuracy | ~0.92 | ~0.60 |
+| MCC | ~0.89 | ~0.21 |
+| Accuracy | ~0.95 | ~0.58 |
 | Recall (minority) | Inflated | ~0.73 |
 
 > True model performance reveals **substantial drop (~30% accuracy, MCC ~0.22)**, reflecting **real-world predictive limitations**.
