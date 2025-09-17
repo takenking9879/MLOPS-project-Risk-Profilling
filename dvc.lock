@@ -1,0 +1,208 @@
+schema: '2.0'
+stages:
+  data_ingestion:
+    cmd: python3 src/data/data_ingestion.py
+    deps:
+    - path: src/data/data_ingestion.py
+      hash: md5
+      md5: 1a76b5950b8b17ff368831993bfaaed1
+      size: 9463
+    - path: src/utils.py
+      hash: md5
+      md5: 164e04913c46e038d8bbcb8df3475c25
+      size: 1927
+    params:
+      params.yaml:
+        data_ingestion.test_end: 2025
+        data_ingestion.test_start: 2023
+        data_ingestion.train_end: 2021
+        data_ingestion.train_start: 2010
+        data_ingestion.val_end: 2023
+        data_ingestion.val_start: 2021
+    outs:
+    - path: data/raw
+      hash: md5
+      md5: eb52e11975ac8d40d68107fdcefeff51.dir
+      size: 450495849
+      nfiles: 3
+  data_preprocessing:
+    cmd: python3 src/data/data_preprocessing.py
+    deps:
+    - path: data/raw/test.csv
+      hash: md5
+      md5: f1af3e1f8a706bce2a7bb6fc5255c852
+      size: 58824428
+    - path: data/raw/train.csv
+      hash: md5
+      md5: bf97a5cd74bfc29c54157c786387d704
+      size: 334041999
+    - path: data/raw/val.csv
+      hash: md5
+      md5: 0fb09d82d26c4167ae360647e52573b0
+      size: 57629422
+    - path: src/data/data_preprocessing.py
+      hash: md5
+      md5: 32adfb295e78f34e104acc0c92a246d9
+      size: 12597
+    - path: src/utils.py
+      hash: md5
+      md5: 164e04913c46e038d8bbcb8df3475c25
+      size: 1927
+    params:
+      params.yaml:
+        data_preprocessing.imputer_method: simpleimputer
+        data_preprocessing.scaler_method: standardscaler
+    outs:
+    - path: data/processed
+      hash: md5
+      md5: 35a3a44b09b9f28c3b8098ad6d9023a0.dir
+      size: 1159586104
+      nfiles: 3
+  data_resampling:
+    cmd: python3 src/data/data_resampling.py
+    deps:
+    - path: data/processed/train_processed.csv
+      hash: md5
+      md5: 415ef2fa0a8391ac8b4102202ed46d59
+      size: 862057632
+    - path: src/data/data_resampling.py
+      hash: md5
+      md5: 3467060ee38d29bded10a2dbd07a3079
+      size: 6246
+    - path: src/utils.py
+      hash: md5
+      md5: 164e04913c46e038d8bbcb8df3475c25
+      size: 1927
+    outs:
+    - path: data/processed_SMOTE
+      hash: md5
+      md5: 4e092822bd89bd22fbaa10fd5d623881.dir
+      size: 985183964
+      nfiles: 2
+    - path: data/processed_balanced
+      hash: md5
+      md5: 1bf9bec2d99f3368395d35bf54f00e4f.dir
+      size: 878158573
+      nfiles: 2
+  model_building:
+    cmd: python3 src/model/model_building.py
+    deps:
+    - path: data/processed/train_processed.csv
+      hash: md5
+      md5: 415ef2fa0a8391ac8b4102202ed46d59
+      size: 862057632
+    - path: src/model/model_building.py
+      hash: md5
+      md5: 29ad2aee0ba9cfa89102efcc21dbe999
+      size: 9312
+    - path: src/utils.py
+      hash: md5
+      md5: 164e04913c46e038d8bbcb8df3475c25
+      size: 1927
+    params:
+      params.yaml:
+        model_building.models:
+          logistic_regression:
+            class: sklearn.linear_model.LogisticRegression
+            params:
+              C: 1.0
+              max_iter: 500
+              random_state: 42
+              n_jobs: -1
+              class_weight: balanced
+          lgbm:
+            class: lightgbm.LGBMClassifier
+            params:
+              n_estimators: 500
+              learning_rate: 0.05
+              random_state: 42
+              n_jobs: -2
+              class_weight: balanced
+          xgboost:
+            class: xgboost.XGBClassifier
+            params:
+              n_estimators: 500
+              learning_rate: 0.05
+              random_state: 42
+              tree_method: hist
+              device: cuda
+              scale_pos_weight: 2
+          catboost:
+            class: catboost.CatBoostClassifier
+            params:
+              iterations: 500
+              learning_rate: 0.05
+              random_seed: 42
+              task_type: GPU
+              devices: '0'
+              auto_class_weights: Balanced
+    outs:
+    - path: models/saved_models/
+      hash: md5
+      md5: a5ab4accb7f768a8b51410c746e29ca4.dir
+      size: 13612856
+      nfiles: 36
+  model_evaluation:
+    cmd: python3 src/model/model_evaluation.py
+    deps:
+    - path: data/processed/test_processed.csv
+      hash: md5
+      md5: b852e23254494e6e859e28b9ec1c2f67
+      size: 149948337
+    - path: data/processed/val_processed.csv
+      hash: md5
+      md5: 1a4b251b45c823eda96f961d78ad2603
+      size: 147580135
+    - path: models/saved_models
+      hash: md5
+      md5: a5ab4accb7f768a8b51410c746e29ca4.dir
+      size: 13612856
+      nfiles: 36
+    - path: src/model/model_evaluation.py
+      hash: md5
+      md5: f0e7c286b7330ef17ac65d22789a9b0e
+      size: 32152
+    - path: src/utils.py
+      hash: md5
+      md5: 164e04913c46e038d8bbcb8df3475c25
+      size: 1927
+    params:
+      params.yaml:
+        model_evaluation.experiment_name: risk-profiling
+        model_evaluation.selection:
+          mode: combined
+          num_classes: 2
+          combined_overall_weight: 0.5
+          overall:
+            accuracy: 0.5
+            recall: 0.0
+            precision: 0.0
+            f1_score: 0.0
+            roc_auc: 1.5
+            matthews_corrcoef: 4.0
+          specific:
+            1_recall: 3.0
+            1_precision: 1
+            0_recall: 0
+            0_precision: 0
+        model_evaluation.tracking_uri: 
+          https://dagshub.com/takenking9879/Honest-Evaluation-project-Risk-Profiling.mlflow
+    outs:
+    - path: models/best_model.json
+      hash: md5
+      md5: c187f242fc06b032dcb071dd36a6b356
+      size: 925
+    - path: models/confusion_matrices/
+      hash: md5
+      md5: d123d77a7b81e3df70b5176214e979db.dir
+      size: 274608
+      nfiles: 12
+    - path: models/metrics
+      hash: md5
+      md5: bafed56d2d6cc8a79d447aa1462f53b6.dir
+      size: 24600
+      nfiles: 13
+    - path: models/selection_summary.json
+      hash: md5
+      md5: accf8a140b6775f1c8b672a2521aec47
+      size: 1337

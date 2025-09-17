@@ -205,3 +205,9 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+
+catboost_info/
+data/original/
+data/processed/
+data/processed_balanced/
+data/processed_SMOTE/

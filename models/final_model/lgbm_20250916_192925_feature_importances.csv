@@ -1,0 +1,28 @@
+feature,importance
+subregion_encoded,1751
+subregion_alcohol_ignored,1550
+subregion_alcohol_yes,1492
+region_encoded,1482
+subregion_seatbelt_yes,1477
+subregion_seatbelt_ignored,1445
+Age,780
+Alcohol_Ignored,489
+Alcohol_No,427
+Seatbelt_No,419
+Seatbelt_Ignored,384
+age_seatbelt_ignored,372
+age_seatbelt_yes,332
+age_alcohol_ignored,321
+age_alcohol_yes,314
+Alcohol_Yes,311
+Sex_Female,306
+Urban_Intersection accident,293
+Seatbelt_Yes,276
+Urban_No accident in this area,273
+Urban_Non-intersection accident,220
+Suburban_State highway accident,150
+Suburban_Rural road accident,64
+Suburban_Accidents on other road,60
+Sex_Male,7
+Suburban_No accident in this area,4
+Age_log1p,1
