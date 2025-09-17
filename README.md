@@ -90,7 +90,7 @@ The original thesis included methodological shortcuts that **artificially booste
 | Accuracy | ~0.95 | ~0.58 |
 | Recall (minority) | Inflated | ~0.73 |
 
-> True model performance reveals **substantial drop (~30% accuracy, MCC ~0.22)**, reflecting **real-world predictive limitations**.
+> True model performance reveals **substantial drop (~27% accuracy, MCC ~0.68)**, reflecting **real-world predictive limitations**.
 
 > **Note:** This project follows a methodology similar to the original thesis. While it is not an exact replication, it faithfully reproduces the key steps—feature engineering, target encoding, resampling strategies—under a leakage-free framework. The goal is to provide a **honest, comparable evaluation** of predictive performance without inflating metrics.
 
